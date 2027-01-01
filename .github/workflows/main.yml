@@ -22,10 +22,12 @@ jobs:
       - run: python scanner.py
       - name: Save Signals to Cloud JSON
         run: |
-          git config user.name "DiligentSignalGold-Bot"
-          git config user.email "bot@users.noreply.github.com"
-          git add signals.json
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Update DILIGENT SIGNAL GOLD XAUUSDc signals" && git push)
+          if [ -f signals.json ]; then
+            git config user.name "DiligentSignalGold-Bot"
+            git config user.email "bot@users.noreply.github.com"
+            git add signals.json
+            git diff --quiet && git diff --staged --quiet || (git commit -m "Update DILIGENT SIGNAL GOLD XAUUSDc signals" && git push)
+          fi
 
   build-android-apk:
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
@@ -38,11 +40,12 @@ jobs:
       - name: Install Android Build Dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y git zip unzip openjdk-17-jdk python3-pip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev
-          pip install --upgrade pip
+          sudo apt-get install -y git zip unzip openjdk-17-jdk python3-pip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev cmake libffi-dev libssl-dev
+          pip install --upgrade "pip<24.1" "setuptools<70.0.0" wheel
           pip install buildozer==1.5.0 cython==0.29.36 virtualenv
       - name: Compile APK
-        run: buildozer -v android debug
+        run: |
+          yes | buildozer -v android debug
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
