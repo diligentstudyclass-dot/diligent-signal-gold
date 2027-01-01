@@ -46,10 +46,8 @@ jobs:
       - name: Compile APK
         run: |
           if ! buildozer -v android debug > buildozer.log 2>&1; then
-            echo "=== EXACT ERROR SUMMARY ==="
-            grep -nE "ERROR:|STDERR:|Exception:|Traceback|Command failed:|error:|FAILED:" buildozer.log | tail -n 50
-            echo "=== LOG BEFORE ENV DUMP ==="
-            grep -B 45 -m 1 "Command failed:" buildozer.log || tail -n 160 buildozer.log | head -n 60
+            echo "=== GRADLE / EXACT ERROR LINES ==="
+            grep -nE "Execution failed|FAILURE:|What went wrong|Could not|ERROR:|STDERR:|Exception:|Caused by:" buildozer.log | tail -n 60
             exit 1
           fi
       - name: Upload Build Log on Failure
