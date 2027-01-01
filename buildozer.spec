@@ -1,4 +1,3 @@
-
 [app]
 title = DILIGENT SIGNAL GOLD
 package.name = diligentsignalgold
@@ -6,7 +5,7 @@ package.domain = com.johnsonbolaji
 source.dir = .
 source.include_exts = py,png,jpg,kv,atlas,json
 version = 1.0
-requirements = python3,kivy==2.3.0,kivymd==1.2.0,requests,urllib3,chardet,idna,certifi
+requirements = python3,kivy==2.3.0,kivymd==1.2.0,pillow,requests,urllib3,chardet,idna,certifi
 orientation = portrait
 fullscreen = 0
 android.permissions = INTERNET
@@ -15,6 +14,7 @@ android.minapi = 21
 android.ndk = 25b
 android.accept_sdk_license = True
 android.archs = arm64-v8a
+p4a.branch = master
 
 [buildozer]
 log_level = 2
