@@ -1,4 +1,3 @@
-
 # Author: JOHNSON OLUMIDE BOLAJI
 # App: DILIGENT SIGNAL GOLD (Exness Standard Cent XAUUSDc MT5)
 import json
@@ -485,7 +484,7 @@ class DiligentSignalGoldApp(MDApp):
             self.latest_db = res
             Clock.schedule_once(lambda dt: self._render_all())
         except Exception as e:
-            Clock.schedule_once(lambda dt: setattr(self.root.ids.header_stats, "text", f"Sync error: {e}"))
+            Clock.schedule_once(lambda dt: setattr(self.root.ids.header_stats, "text", "Syncing cloud JSON..."))
 
     def _make_copy_btn(self, title, val, text_color):
         return MDRaisedButton(
