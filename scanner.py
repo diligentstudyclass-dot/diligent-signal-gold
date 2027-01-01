@@ -1,4 +1,3 @@
-
 # Author: JOHNSON OLUMIDE BOLAJI
 # App: DILIGENT SIGNAL GOLD - 24/7 Exness Standard Cent (XAUUSDc - MT5) Cloud Engine
 import json
@@ -9,22 +8,34 @@ import requests
 SIGNALS_FILE = "signals.json"
 CENT_SPREAD_BUFFER = 0.25  # $0.25 (2.5 pips) buffer for Exness Standard Cent spread
 
+
 def load_signals():
     if os.path.exists(SIGNALS_FILE):
-        with open(SIGNALS_FILE, "r") as f:
-            return json.load(f)
-    return {"updated_wat": "", "stats": {"wins": 0, "losses": 0, "total_pips": 0}, "signals": []}
+        try:
+            with open(SIGNALS_FILE, "r") as f:
+                return json.load(f)
+        except Exception:
+            pass
+    return {"updated_wat": "", "stats": {"wins": 0, "losses": 0, "total_pips": 0}, "signals": [], "woodie": {}}
+
 
 def save_signals(data):
     with open(SIGNALS_FILE, "w") as f:
         json.dump(data, f, indent=2)
 
+
 def fetch_exness_spot_candles(interval, range_str):
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+    }
     for symbol in ["XAUUSD=X", "GC=F"]:
         try:
             url = f"https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?interval={interval}&range={range_str}"
-            res = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=15).json()
-            q = res["chart"]["result"][0]["indicators"]["quote"][0]
+            res = requests.get(url, headers=headers, timeout=15).json()
+            result = res.get("chart", {}).get("result")
+            if not result:
+                continue
+            q = result[0]["indicators"]["quote"][0]
             candles = [
                 {"o": float(o), "h": float(h), "l": float(l), "c": float(c)}
                 for o, h, l, c in zip(q["open"], q["high"], q["low"], q["close"])
@@ -36,12 +47,14 @@ def fetch_exness_spot_candles(interval, range_str):
             continue
     return []
 
+
 def ema(closes, period):
     k = 2 / (period + 1)
     val = closes[0]
     for p in closes[1:]:
         val = (p * k) + (val * (1 - k))
     return round(val, 2)
+
 
 def run():
     db = load_signals()
@@ -53,6 +66,11 @@ def run():
     stamp_wat = now_wat.strftime("%Y-%m-%d %H:%M WAT")
     epoch_now = int(now_wat.timestamp())
 
+    # Ensure signals.json always exists even if market is closed or API is temporarily unavailable
+    if not os.path.exists(SIGNALS_FILE):
+        db["updated_wat"] = stamp_wat
+        save_signals(db)
+
     # Pause during Exness Daily Rollover Break (22:00 - 23:05 WAT) to avoid wide cent spread spikes
     is_exness_break = (utc_now.hour == 21) or (utc_now.hour == 22 and utc_now.minute < 5)
 
@@ -62,6 +80,8 @@ def run():
     m5 = fetch_exness_spot_candles("5m", "2d")
 
     if not (d1 and h1 and m15 and m5):
+        db["updated_wat"] = stamp_wat
+        save_signals(db)
         return
 
     live = round(m5[-1]["c"], 2)
@@ -227,6 +247,7 @@ def run():
     db["updated_wat"] = stamp_wat
     db["woodie"] = {"PP": pp, "R1": r1, "S1": s1, "LIVE": live}
     save_signals(db)
+
 
 if __name__ == "__main__":
     run()
