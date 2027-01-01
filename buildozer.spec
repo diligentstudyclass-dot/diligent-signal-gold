@@ -9,7 +9,7 @@ requirements = python3==3.11.6,hostpython3==3.11.6,kivy==2.3.0,kivymd==1.1.1,pil
 orientation = portrait
 fullscreen = 0
 android.permissions = INTERNET
-android.api = 33
+android.api = 34
 android.minapi = 21
 android.ndk = 25b
 android.accept_sdk_license = True
